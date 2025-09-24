@@ -3,15 +3,22 @@ import time
 import pathlib
 import os
 
-ANDROID_SDK_PATH = os.getenv("ANDROID_SDK_PATH")
-ANDROID_BUILD_TOOL_PATH = ANDROID_SDK_PATH + "/build-tools/33.0.1"
+JAVA_8_PATH = "C:/Program Files/Java/jre1.8.0_451"
+ANDROID_SDK_PATH = "D:/Programming/android-sdk" # os.getenv("ANDROID_SDK_PATH")
+ANDROID_BUILD_TOOL_PATH = ANDROID_SDK_PATH + "/build-tools/33.0.3"
 ANDROID_PLATFORM_PATH = ANDROID_SDK_PATH + "/platforms/android-33"
+
+env = os.environ.copy()
+env['JAVA_HOME'] = JAVA_8_PATH
+env['PATH'] = env['PATH'] + '/bin;' + env['PATH']
 
 def do_command(c):
     start_time = time.time()
-    subprocess.check_output(c)
+    print(f">> Executing command {c}")
+    resultado = subprocess.run(c, env=env, capture_output=True, text=True)
     end_time = time.time()
-    print(f"Command {c} took {end_time - start_time} secs")
+    print(f"\ttook {end_time - start_time} secs")
+    print("Output:", resultado.stdout)
 
 if not pathlib.Path("build").exists():
     pathlib.Path("build").mkdir()
@@ -41,7 +48,7 @@ do_command([
 
 # dexing java bytecode
 do_command([
-    ANDROID_BUILD_TOOL_PATH + "/d8",
+    ANDROID_BUILD_TOOL_PATH + "/d8.bat",
     "--output", "build/",
     "--classpath", ANDROID_PLATFORM_PATH + "/android.jar",
     # TODO: automatic detection of class files
@@ -90,7 +97,7 @@ if not pathlib.Path("build/key.keystore").exists():
 
 # sign the apk
 do_command([
-    ANDROID_BUILD_TOOL_PATH + "/apksigner",
+    ANDROID_BUILD_TOOL_PATH + "/apksigner.bat",
     "sign",
     "--key-pass", "pass:password",
     "--ks-pass", "pass:password",
